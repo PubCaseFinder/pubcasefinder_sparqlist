@@ -64,7 +64,7 @@ WHERE {
           VALUES ?nando_input { nando:{{nando_id_list}} }
           {
             # 하위 tier들의 MONDO
-            ?nando_sub_tier rdfs:subClassOf* ?nando_input .
+            ?nando_sub_tier (rdfs:subClassOf|nando:memberOf)* ?nando_input .
             FILTER (?nando_sub_tier != ?nando_input)
             ?nando_sub_tier skos:exactMatch ?mondo_exactMatch .
             ?mondo_sub_tier rdfs:subClassOf* ?mondo_exactMatch .
@@ -76,7 +76,7 @@ WHERE {
             ?mondo_sub_tier rdfs:subClassOf* ?mondo_exactMatch .
 
             FILTER NOT EXISTS {
-              ?other_nando rdfs:subClassOf* ?nando_input .
+              ?other_nando (rdfs:subClassOf|nando:memberOf)* ?nando_input .
               FILTER (?other_nando != ?nando_input)
               ?other_nando skos:exactMatch ?other_match .
               ?mondo_sub_tier rdfs:subClassOf* ?other_match .
