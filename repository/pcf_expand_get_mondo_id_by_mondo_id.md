@@ -24,24 +24,38 @@ PREFIX ncit: <http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl#>
 PREFIX mondo: <http://purl.obolibrary.org/obo/>
 PREFIX sio: <http://semanticscience.org/resource/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX oboinowl: <http://www.geneontology.org/formats/oboInOwl#>
 
-#SELECT DISTINCT *
-SELECT DISTINCT STR(?mondo) as ?mondo
-#SELECT DISTINCT STR(?mondo) as ?mondo ?count
+SELECT DISTINCT STR(?mondo) AS ?mondo
 WHERE {
   {
-    SELECT DISTINCT ?mondo_sup_tier WHERE {
-      mondo:MONDO_{{mondo_id_list}} rdfs:subClassOf* ?mondo_sup_tier .      
-      FILTER(CONTAINS(STR(?mondo_sup_tier), "MONDO"))
+    SELECT ?mondo_sup_tier (COUNT(DISTINCT ?gene) AS ?count)
+    WHERE {
+      {
+        SELECT DISTINCT ?mondo_sup_tier WHERE {
+          mondo:MONDO_{{mondo_id_list}} rdfs:subClassOf* ?mondo_sup_tier .
+          FILTER(CONTAINS(STR(?mondo_sup_tier), "MONDO"))
+        }
+      }
+
+      ?mondo_sub_tier rdfs:subClassOf* ?mondo_sup_tier ;
+                      skos:exactMatch ?disease .
+
+      ?disease rdf:type ncit:C7057 .
+
+      ?as sio:SIO_000628 ?disease ;
+          sio:SIO_000628 ?gene .
+
+      ?gene rdf:type ncit:C16612 ;
+            dcterms:identifier ?gene_id .
     }
+    GROUP BY ?mondo_sup_tier
+    HAVING(COUNT(DISTINCT ?gene) > 200)
   }
-  ?mondo_sup_tier sio:SIO_001112 ?count .
-  FILTER(DATATYPE(?count) = xsd:integer)
-  FILTER(?count > 200)
-  ?mondo_sup_tier <http://www.geneontology.org/formats/oboInOwl#id> ?mondo .
+
+  ?mondo_sup_tier oboinowl:id ?mondo .
 }
-ORDER BY ABS(?count - 200)
+ORDER BY ASC(?count)
 LIMIT 1
 ```
 

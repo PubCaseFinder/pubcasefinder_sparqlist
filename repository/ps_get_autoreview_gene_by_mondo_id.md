@@ -72,7 +72,7 @@ WHERE {
       sio:SIO_000628 ?gene ;
       dcterms:source ?source_uri .
   FILTER (?source_uri != <https://search.thegencc.org/download/action/submissions-export-csv>)
-  
+  ?disease rdf:type ncit:C7057 .
   #?exactMatch_disease rdf:type ncit:C7057 . omim이 완벽하지 못하여 생기는 문제
   #gene info
   ?gene rdf:type ncit:C16612 ;
